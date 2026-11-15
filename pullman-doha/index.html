@@ -143,9 +143,9 @@ footer{padding:48px 0 20px;text-align:center;font-size:13px;color:var(--muted)}
 <div class="wrap intro">
   <span class="label">Pullman Doha · Photography</span>
   <h1>Photo selection</h1>
-  <p>We prepared more photos than the agreed amount in each category, so you can choose your favourites. For each photo you choose, you also pick one of three edit styles.</p>
+  <p>We prepared more photos than needed, so you can choose your favourites: as many or as few as you like in each room or space, up to 240 photos in total. For each photo you choose, you also pick one of three edit styles.</p>
   <div class="steps">
-    <div><b>1. Choose your photos</b>Pick the number agreed for each category. The counter shows how many are left.</div>
+    <div><b>1. Choose your photos</b>Choose freely in each room and space (e.g. bedroom, kitchen, dining, living, bathroom). The counter at the bottom shows your total out of 240.</div>
     <div><b>2. Pick a style</b>Photos are shown in Natural. Choose Natural, Daylight or Warm for each one, using the examples below as a guide.</div>
     <div><b>3. Send your selection</b>Your choices save on this device. Press "Review &amp; send" when you're done.</div>
   </div>
@@ -225,6 +225,7 @@ let sel={}, view={};               // sel[id]={cat,style}  view[id]=style shown
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.sel)sel=s.sel}catch(e){}
 const $=id=>document.getElementById(id);
 const quota=c=>CONFIG.categories.find(x=>x[0]===c)[3];
+const TOTAL=240;const totalSel=()=>Object.keys(sel).length;
 const countCat=c=>Object.values(sel).filter(v=>v.cat===c).length;
 const src=(c,id,s,t)=>`p/${c}/${id}${t?"_t":""}.jpg`;
 CONFIG.categories.forEach(c=>{if(!PHOTOS[c[0]])PHOTOS[c[0]]=[]});
@@ -234,7 +235,7 @@ const first=id=>HAS[id][0];
 const list=[];cats.forEach(c=>PHOTOS[c[0]].forEach(id=>list.push([c[0],id])));
 
 if(CONFIG.deadline){$("deadline").textContent=CONFIG.deadline;$("deadline").hidden=false}
-$("totq").textContent=cats.reduce((a,c)=>a+c[3],0);
+$("totq").textContent=TOTAL;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify({sel,t:Date.now()}));$("saved").textContent="Saved on this device"}catch(e){$("saved").textContent=""}}
 function segHTML(id,cur){return CONFIG.styles.map(([k,n])=>{const ok=HAS[id].includes(k);return `<button type="button" data-style="${k}" aria-pressed="${k===cur}"${ok?"":" disabled title=\"Coming soon\""}>${n}</button>`}).join("")}
@@ -243,9 +244,9 @@ function render(){
   const areas=[...new Set(cats.map(c=>c[4]))];
   $("chips").innerHTML=areas.map((g,i)=>`<a class="chip" href="#g-${i}" data-chip="${i}">${g}<i></i></a>`).join("");
   let last=null;
-  $("cats").innerHTML=cats.map(([k,n,d,q,g])=>{let head="";if(g!==last){last=g;const i=areas.indexOf(g);const gc=cats.filter(c=>c[4]===g),gq=gc.reduce((a,c)=>a+c[3],0);head=`<div class="wrap area" id="g-${i}"><h2 class="at">${g}</h2><p class="as">${gc.length>1?gc.length+" sections · ":""}choose ${gq} in total</p></div>`}
+  $("cats").innerHTML=cats.map(([k,n,d,q,g])=>{let head="";if(g!==last){last=g;const i=areas.indexOf(g);const gc=cats.filter(c=>c[4]===g),gq=gc.reduce((a,c)=>a+PHOTOS[c[0]].length,0);head=`<div class="wrap area" id="g-${i}"><h2 class="at">${g}</h2><p class="as">${gc.length>1?gc.length+" sections · ":""}${gq} photos</p></div>`}
     return head+`<section class="cat" id="c-${k}"><div class="wrap">
-    <button class="ch" type="button" data-toggle="${k}" aria-expanded="false" aria-controls="b-${k}"><div><h2>${n}</h2><p>${d?d+" · ":""}choose ${q}${PHOTOS[k].length?" of "+PHOTOS[k].length:""}</p></div><span class="cr"><span class="count" data-count="${k}"></span><span class="chev" aria-hidden="true"></span></span></button>
+    <button class="ch" type="button" data-toggle="${k}" aria-expanded="false" aria-controls="b-${k}"><div><h2>${n}</h2><p>${d?d+" · ":""}${PHOTOS[k].length} photos</p></div><span class="cr"><span class="count" data-count="${k}"></span><span class="chev" aria-hidden="true"></span></span></button>
     <div class="body" id="b-${k}" hidden>${PHOTOS[k].length?"":`<p class="soon">Photos coming soon.</p>`}<div class="grid">${PHOTOS[k].map((id,i)=>{const s=(sel[id]&&HAS[id].includes(sel[id].style)&&sel[id].style)||first(id);view[id]=s;return `<div class="card" data-id="${id}" data-cat="${k}">
       <button class="ph" type="button" data-open="${id}" aria-label="Open photo ${id}"><img loading="lazy" src="${src(k,id,s,1)}" alt="${n}, photo ${i+1}"><span class="num">${id}</span><span class="tick">✓ <span class="tl"></span></span></button>
       <div class="ctl"><div class="seg">${segHTML(id,s)}</div><button class="pick" type="button" data-pick="${id}">Select</button></div></div>`}).join("")}</div></div></div></section>`}).join("");
@@ -253,23 +254,23 @@ function render(){
 }
 function update(){
   let tot=0;
-  cats.forEach(([k])=>{const n=countCat(k),q=quota(k);tot+=n;
-    const full=n>=q;
-    document.querySelector(`[data-count="${k}"]`).textContent=`${n} / ${q}`;
-    document.querySelector(`[data-count="${k}"]`).classList.toggle("full",full);
+  const full=totalSel()>=TOTAL;
+  cats.forEach(([k])=>{const n=countCat(k);tot+=n;
+    document.querySelector(`[data-count="${k}"]`).textContent=`${n} selected`;
+    document.querySelector(`[data-count="${k}"]`).classList.toggle("full",n>0);
     document.querySelectorAll(`.card[data-cat="${k}"]`).forEach(card=>{const id=card.dataset.id,on=!!sel[id];
       card.classList.toggle("sel",on);
-      const b=card.querySelector(".pick");b.textContent=on?"Selected ✓":(full?"Limit reached":"Select");b.disabled=!on&&full;
+      const b=card.querySelector(".pick");b.textContent=on?"Selected ✓":(full?"240 reached":"Select");b.disabled=!on&&full;
       card.querySelector(".tl").textContent=on?SN[sel[id].style]:"";});
   });
   $("tot").textContent=tot;
-  [...new Set(cats.map(c=>c[4]))].forEach((g,i)=>{const cs=cats.filter(c=>c[4]===g);const n=cs.reduce((a,c)=>a+countCat(c[0]),0),q=cs.reduce((a,c)=>a+c[3],0);
-    const ch=document.querySelector(`[data-chip="${i}"]`);ch.querySelector("i").textContent=`${n}/${q}`;ch.classList.toggle("full",n>=q)});
+  [...new Set(cats.map(c=>c[4]))].forEach((g,i)=>{const cs=cats.filter(c=>c[4]===g);const n=cs.reduce((a,c)=>a+countCat(c[0]),0);
+    const ch=document.querySelector(`[data-chip="${i}"]`);ch.querySelector("i").textContent=`${n}`;ch.classList.toggle("full",n>0)});
 }
 function setStyle(id,s){view[id]=s;const card=document.querySelector(`.card[data-id="${id}"]`);
   card.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.style===s));
   if(sel[id]){sel[id].style=s;save()}update();}
-function toggle(id,cat){if(sel[id])delete sel[id];else{if(countCat(cat)>=quota(cat))return;sel[id]={cat,style:view[id]||first(id)}}save();update()}
+function toggle(id,cat){if(sel[id])delete sel[id];else{if(totalSel()>=TOTAL)return;sel[id]={cat,style:view[id]||first(id)}}save();update()}
 
 function openCat(k,mode){   // mode: "toggle" | "open" | "init"
   const target=document.getElementById("c-"+k);if(!target)return;
@@ -290,10 +291,10 @@ document.addEventListener("click",e=>{
 let li=0,lo=0,hi=0;
 function drawLB(){const[c,id]=list[li];const s=view[id]||first(id);
   $("lbimg").src=src(c,id,s);$("lbimg").alt=`Photo ${id}`;
-  $("lbinfo").textContent=`${CONFIG.categories.find(x=>x[0]===c)[1]} · ${id} · ${li-lo+1} / ${hi-lo+1} · ${countCat(c)}/${quota(c)} selected`;$("lbprev").style.visibility=li>lo?"":"hidden";$("lbnext").style.visibility=li<hi?"":"hidden";
+  $("lbinfo").textContent=`${CONFIG.categories.find(x=>x[0]===c)[1]} · ${id} · ${li-lo+1} / ${hi-lo+1} · ${countCat(c)} selected here · ${totalSel()}/${TOTAL} in total`;$("lbprev").style.visibility=li>lo?"":"hidden";$("lbnext").style.visibility=li<hi?"":"hidden";
   $("lbseg").innerHTML=segHTML(id,s);
-  const on=!!sel[id],full=countCat(c)>=quota(c);
-  $("lbpick").textContent=on?`Selected ✓ (${SN[sel[id].style]})`:(full?"Limit reached":`Select ${SN[s]}`);$("lbpick").classList.toggle("on",on);$("lbpick").disabled=!on&&full;
+  const on=!!sel[id],full=totalSel()>=TOTAL;
+  $("lbpick").textContent=on?`Selected ✓ (${SN[sel[id].style]})`:(full?"240 photos reached":`Select ${SN[s]}`);$("lbpick").classList.toggle("on",on);$("lbpick").disabled=!on&&full;
   [li-1,li+1].forEach(j=>{if(j>=lo&&j<=hi){const i=new Image();i.src=src(list[j][0],list[j][1],view[list[j][1]]||first(list[j][1]))}});}
 function openLB(i){li=i;const c=list[i][0];lo=list.findIndex(x=>x[0]===c);hi=lo+PHOTOS[c].length-1;drawLB();$("lb").showModal()}
 $("lbx").onclick=()=>$("lb").close();
@@ -307,9 +308,9 @@ $("lb").querySelector(".stage").addEventListener("touchend",e=>{if(tx===null||e.
 /* summary */
 function lines(){return cats.flatMap(([k,n])=>Object.entries(sel).filter(([,v])=>v.cat===k).map(([id,v])=>[n,id,SN[v.style]]))}
 $("review").onclick=()=>{
-  const tot=Object.keys(sel).length,need=cats.reduce((a,c)=>a+c[3],0);
+  const tot=Object.keys(sel).length,need=TOTAL;
   $("sumnote").textContent=tot<need?`You've selected ${tot} of ${need} photos. You can still send now and choose the rest later.`:`All ${need} photos selected.`;
-  $("rows").innerHTML=cats.map(([k,n,,q])=>{const c=countCat(k);return `<div class="row${c<q?" short":""}"><span>${n}</span><b>${c} / ${q}</b></div>`}).join("");
+  $("rows").innerHTML=cats.map(([k,n,,q])=>{const c=countCat(k);return `<div class="row"><span>${n}</span><b>${c}</b></div>`}).join("");
   $("msg").textContent="";$("sum").showModal();};
 $("close").onclick=()=>$("sum").close();
 $("csv").onclick=()=>{const rows=[["Category","Photo","Style"],...lines()];
@@ -317,7 +318,7 @@ $("csv").onclick=()=>{const rows=[["Category","Photo","Style"],...lines()];
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pullman-selection.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("sumform").addEventListener("submit",async e=>{
   e.preventDefault();const f=e.target,b=$("send");
-  const text=cats.map(([k,n,,q])=>{const L=Object.entries(sel).filter(([,v])=>v.cat===k);return `${n} (${L.length}/${q})\n`+L.map(([id,v])=>`  ${id} · ${SN[v.style]}`).join("\n")}).join("\n\n");
+  const text=cats.map(([k,n])=>{const L=Object.entries(sel).filter(([,v])=>v.cat===k);return L.length?`${n} (${L.length})\n`+L.map(([id,v])=>`  ${id} · ${SN[v.style]}`).join("\n"):""}).filter(Boolean).join("\n\n");
   b.disabled=true;b.textContent="Sending…";
   try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
       body:JSON.stringify({access_key:CONFIG.formKey,subject:`${CONFIG.project} · photo selection (${Object.keys(sel).length} photos)`,from_name:"Pullman selection page",
