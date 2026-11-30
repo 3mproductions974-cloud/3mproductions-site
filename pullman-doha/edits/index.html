@@ -145,7 +145,7 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 .lbx .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#111;font-size:26px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.15);transition:opacity .25s}
 .lbx .back{border:0;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#111;height:42px;padding:0 16px;border-radius:999px;font:600 14px/1 var(--f);box-shadow:0 1px 4px rgba(0,0,0,.15);flex:none;white-space:nowrap}
 .lbx button:focus:not(:focus-visible){outline:none}
-@media (hover:hover) and (pointer:fine) and (min-width:900px){#lbfull{display:none}}
+#lbfull{display:none}
 .lbx .prev{left:10px}.lbx .next{right:10px}
 .lbx.hide .top,.lbx.hide .bot,.lbx.hide .nav{opacity:0;pointer-events:none}
 </style>
@@ -235,11 +235,10 @@ document.addEventListener("input",e=>{const ta=e.target.closest(".pc textarea");
 // full-screen viewer: sharp 3000px first, then the full-resolution file
 let lbTok=0;
 const DESK=matchMedia("(hover:hover) and (pointer:fine) and (min-width:900px)").matches;
-function showLB(p){lbp=p;const t=++lbTok,l=cur[p.id],im=$("lbimg");im.src=DESK?img(p,l):img(p,l,2);$("lbfull").href=img(p,l);$("lbbef").hidden=!p.orig;
+function showLB(p){lbp=p;const t=++lbTok,l=cur[p.id],im=$("lbimg");im.src=img(p,l);$("lbfull").href=img(p,l);$("lbbef").hidden=!p.orig;
   $("lbinfo").textContent=`${p.sec} · ${nm(p.id)}${p.style?" · "+CONFIG.styles[p.style]:""} · ${l}`;
   const i=P.indexOf(p);$("lbprev").style.visibility=i>0?"":"hidden";$("lbnext").style.visibility=i<P.length-1?"":"hidden";
-  if(!DESK){const big=new Image();big.onload=()=>{if(t===lbTok&&!$("lbbef").matches('[aria-pressed="true"]'))im.src=big.src};big.src=img(p,l)}
-  [-1,1].forEach(d=>{const q=P[i+d];if(q){const n=new Image();n.src=DESK?img(q,cur[q.id]):img(q,cur[q.id],2)}})}
+  [-1,1].forEach(d=>{const q=P[i+d];if(q){const n=new Image();n.src=img(q,cur[q.id])}})}
 function goFS(){const d=document.documentElement;try{(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)?.catch?.(()=>{})}catch(e){}}
 function exitFS(){try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 holdBtn($("lbbef"),()=>{if(lbp.orig)$("lbimg").src=lbp.orig.replace(/_t\.jpg$/,".jpg")},()=>{$("lbimg").src=img(lbp,cur[lbp.id])});
