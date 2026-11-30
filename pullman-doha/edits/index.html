@@ -192,7 +192,7 @@ const KEY="pullman-edit-review-v1",$=id=>document.getElementById(id);
 let fb={};try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.fb)fb=s.fb}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({fb,t:Date.now()}));$("saved").textContent="Saved on this device · not sent yet"}catch(e){}}
 const P=[];EDITS.forEach(([sec,list])=>list.forEach(x=>P.push({sec,id:x[0],style:x[1],vers:x[2],orig:x[3]})));
-const byId=id=>P.find(p=>p.id===id),latest=p=>p.vers[p.vers.length-1],K=(id,l)=>id+"_"+l;
+const nm=id=>id.replace(/_HDR.*$/,""),byId=id=>P.find(p=>p.id===id),latest=p=>p.vers[p.vers.length-1],K=(id,l)=>id+"_"+l;
 const cur={};P.forEach(p=>cur[p.id]=latest(p)[0]);
 const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const img=(p,l,t)=>{const v=p.vers.find(x=>x[0]===l);return "e/"+v[1].replace(/\.jpg$/,t===1?"_t.jpg":t===2?"_l.jpg":".jpg")+"?w=3"};
@@ -200,7 +200,7 @@ $("all").textContent=P.length;
 $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div class="sh"><div><h2>${sec}</h2><p>${list.length} photo${list.length>1?"s":""}</p></div>
   <div class="r"><span class="cnt" data-cnt="${si}"></span><button type="button" class="allok" data-all="${si}">Approve all</button></div></div>
   <div class="grid">${list.map(x=>{const p=byId(x[0]);return `<article class="pc" data-id="${p.id}">
-   <div class="pbox" data-open="${p.id}">${p.orig?`<img class="bef" src="${p.orig}" alt="" loading="lazy">`:""}<img class="aft" alt="${sec}, ${p.id}" loading="lazy"><span class="num">${p.id}</span>${p.style?`<span class="stl">${CONFIG.styles[p.style]}</span>`:""}<span class="new" hidden></span><span class="beftag">Before</span></div>
+   <div class="pbox" data-open="${p.id}">${p.orig?`<img class="bef" src="${p.orig}" alt="" loading="lazy">`:""}<img class="aft" alt="${sec}, ${nm(p.id)}" loading="lazy"><span class="num">${nm(p.id)}</span>${p.style?`<span class="stl">${CONFIG.styles[p.style]}</span>`:""}<span class="new" hidden></span><span class="beftag">Before</span></div>
    <div class="pb"><div class="prow"><span class="vrow"></span>${p.orig?`<button type="button" class="bef-btn" aria-pressed="false">Hold: before</button>`:""}</div>
    <div class="old" hidden></div><p class="roinfo" hidden></p>
    <div class="acts"><button type="button" class="a-ok" data-act="ok">Approve ✓</button><button type="button" class="a-chg" data-act="chg">Request changes</button></div>
@@ -236,7 +236,7 @@ document.addEventListener("input",e=>{const ta=e.target.closest(".pc textarea");
 let lbTok=0;
 const DESK=matchMedia("(hover:hover) and (pointer:fine) and (min-width:900px)").matches;
 function showLB(p){lbp=p;const t=++lbTok,l=cur[p.id],im=$("lbimg");im.src=DESK?img(p,l):img(p,l,2);$("lbfull").href=img(p,l);$("lbbef").hidden=!p.orig;
-  $("lbinfo").textContent=`${p.sec} · ${p.id}${p.style?" · "+CONFIG.styles[p.style]:""} · ${l}`;
+  $("lbinfo").textContent=`${p.sec} · ${nm(p.id)}${p.style?" · "+CONFIG.styles[p.style]:""} · ${l}`;
   const i=P.indexOf(p);$("lbprev").style.visibility=i>0?"":"hidden";$("lbnext").style.visibility=i<P.length-1?"":"hidden";
   if(!DESK){const big=new Image();big.onload=()=>{if(t===lbTok&&!$("lbbef").matches('[aria-pressed="true"]'))im.src=big.src};big.src=img(p,l)}
   [-1,1].forEach(d=>{const q=P[i+d];if(q){const n=new Image();n.src=DESK?img(q,cur[q.id]):img(q,cur[q.id],2)}})}
@@ -255,7 +255,7 @@ $("lb").querySelector(".stage").addEventListener("click",()=>$("lb").querySelect
 const stat=p=>{const l=latest(p)[0],x=fb[K(p.id,l)]||{};return x.s||"no"};
 $("review").onclick=async()=>{const b=$("review");const ok=P.filter(p=>stat(p)==="ok").length,ch=P.filter(p=>stat(p)==="chg");
   if(!ok&&!ch.length){$("saved").textContent="Approve a photo or request a change first.";return}
-  const text=ch.length?ch.map(p=>{const l=latest(p)[0],x=fb[K(p.id,l)];return `${p.sec} · ${p.id} (${l})\n   ${(x.note||"no comment written").replace(/\n/g,"\n   ")}`}).join("\n\n"):"No changes requested.";
+  const text=ch.length?ch.map(p=>{const l=latest(p)[0],x=fb[K(p.id,l)];return `${p.sec} · ${nm(p.id)} (${l})\n   ${(x.note||"no comment written").replace(/\n/g,"\n   ")}`}).join("\n\n"):"No changes requested.";
   b.disabled=true;b.textContent="Sending…";
   try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
       body:JSON.stringify({access_key:CONFIG.formKey,subject:`${CONFIG.project} · edited photos feedback (${ch.length} with changes${ok?`, ${ok} approved`:""})`,from_name:"Pullman edited photos page",
