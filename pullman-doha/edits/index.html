@@ -195,7 +195,7 @@ const P=[];EDITS.forEach(([sec,list])=>list.forEach(x=>P.push({sec,id:x[0],style
 const byId=id=>P.find(p=>p.id===id),latest=p=>p.vers[p.vers.length-1],K=(id,l)=>id+"_"+l;
 const cur={};P.forEach(p=>cur[p.id]=latest(p)[0]);
 const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const img=(p,l,t)=>{const v=p.vers.find(x=>x[0]===l);return "e/"+v[1].replace(/\.jpg$/,t===1?"_t.jpg":t===2?"_l.jpg":".jpg")+"?w=2"};
+const img=(p,l,t)=>{const v=p.vers.find(x=>x[0]===l);return "e/"+v[1].replace(/\.jpg$/,t===1?"_t.jpg":t===2?"_l.jpg":".jpg")+"?w=3"};
 $("all").textContent=P.length;
 $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div class="sh"><div><h2>${sec}</h2><p>${list.length} photo${list.length>1?"s":""}</p></div>
   <div class="r"><span class="cnt" data-cnt="${si}"></span><button type="button" class="allok" data-all="${si}">Approve all</button></div></div>
