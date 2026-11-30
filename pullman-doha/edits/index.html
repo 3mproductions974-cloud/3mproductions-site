@@ -146,6 +146,8 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 .lbx .back{border:0;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#111;height:42px;padding:0 16px;border-radius:999px;font:600 14px/1 var(--f);box-shadow:0 1px 4px rgba(0,0,0,.15);flex:none;white-space:nowrap}
 .lbx button:focus:not(:focus-visible){outline:none}
 #lbfull{display:none}
+.lbx .top .bef-btn{height:42px;padding:0 16px;font:500 14px/1 var(--f);white-space:nowrap}
+@media (max-height:500px){.lbx .top{padding:calc(6px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}.lbx .back,.lbx .top .bef-btn{height:34px;padding:0 12px;font-size:13px}.lbx .nav{width:38px;height:38px;font-size:22px}}
 .lbx .prev{left:10px}.lbx .next{right:10px}
 .lbx.hide .top,.lbx.hide .bot,.lbx.hide .nav{opacity:0;pointer-events:none}
 </style>
@@ -175,10 +177,10 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 </div></div>
 
 <dialog id="lb" aria-label="Photo viewer"><div class="lbx">
-  <div class="top"><button class="back" id="lbx" type="button">‹ Back to photos</button><span id="lbinfo" hidden></span></div>
+  <div class="top"><button class="back" id="lbx" type="button">‹ Back to photos</button><span id="lbinfo" hidden></span><button class="bef-btn" id="lbbef" type="button" aria-pressed="false">Hold to see before</button></div>
   <div class="stage"><img id="lbimg" alt=""></div>
   <button class="nav prev" id="lbprev" type="button" aria-label="Previous photo">‹</button><button class="nav next" id="lbnext" type="button" aria-label="Next photo">›</button>
-  <div class="bot"><button class="bef-btn" id="lbbef" type="button" aria-pressed="false">Hold to see before</button><a class="bef-btn" id="lbfull" target="_blank" rel="noopener" style="text-decoration:none">Open full size ↗</a></div>
+  <a id="lbfull" hidden></a>
 </div></dialog>
 
 
@@ -201,7 +203,7 @@ $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div 
   <div class="r"><span class="cnt" data-cnt="${si}"></span><button type="button" class="allok" data-all="${si}">Approve all</button></div></div>
   <div class="grid">${list.map(x=>{const p=byId(x[0]);return `<article class="pc" data-id="${p.id}">
    <div class="pbox" data-open="${p.id}">${p.orig?`<img class="bef" src="${p.orig}" alt="" loading="lazy">`:""}<img class="aft" alt="${sec}, ${nm(p.id)}" loading="lazy"><span class="num">${nm(p.id)}</span>${p.style?`<span class="stl">${CONFIG.styles[p.style]}</span>`:""}<span class="new" hidden></span><span class="beftag">Before</span></div>
-   <div class="pb"><div class="prow"><span class="vrow"></span>${p.orig?`<button type="button" class="bef-btn" aria-pressed="false">Hold: before</button>`:""}</div>
+   <div class="pb"><div class="prow"><span class="vrow"></span></div>
    <div class="old" hidden></div><p class="roinfo" hidden></p>
    <div class="acts"><button type="button" class="a-ok" data-act="ok">Approve ✓</button><button type="button" class="a-chg" data-act="chg">Request changes</button></div>
    <textarea placeholder="What should we change? e.g. brighten the window on the left" hidden></textarea></div></article>`}).join("")}</div></section>`).join("");
