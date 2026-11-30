@@ -129,14 +129,23 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .bef-btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 11px;font-size:13px;color:var(--ink-strong);user-select:none;-webkit-user-select:none;touch-action:none}
 .bef-btn[aria-pressed="true"]{background:var(--ink-strong);color:var(--bg);border-color:var(--ink-strong)}
-.lbx{width:100vw;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;color:#f4f4f6}
-.lbx .top{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(14px,3vw,28px);font:500 13px/1 var(--fm)}
-.lbx .x{border:0;background:rgba(255,255,255,.12);color:#fff;width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1}
-.lbx .stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 16px}
-.lbx .stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
-.lbx .bot{display:flex;justify-content:center;gap:10px;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
-.lbx .bef-btn{background:rgba(255,255,255,.12);color:#fff;border:0;padding:10px 18px;border-radius:999px;font-size:14px}
-.lbx .bef-btn[aria-pressed="true"]{background:#fff;color:#111}
+#lb{margin:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;background:#fff}
+#lb::backdrop{background:#fff}
+.lbx{position:relative;width:100vw;height:100dvh;background:#fff;color:#111;overflow:hidden}
+.lbx .stage{position:absolute;inset:0;display:block;padding:0}
+.lbx .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0;display:block}
+.lbx .top,.lbx .bot{position:absolute;left:0;right:0;z-index:2;transition:opacity .25s}
+.lbx .top{top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;font:500 12px/1.3 var(--fm)}
+.lbx .top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:7px 10px;border-radius:8px}
+.lbx .x{border:0;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#111;width:42px;height:42px;border-radius:50%;font-size:24px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.15);flex:none}
+.lbx .bot{bottom:0;display:flex;justify-content:center;gap:10px;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+.lbx .bef-btn{background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#111;border:0;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.lbx .bef-btn[aria-pressed="true"]{background:#111;color:#fff}
+.lbx .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#111;font-size:26px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.15);transition:opacity .25s}
+.lbx .back{border:0;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#111;height:42px;padding:0 16px;border-radius:999px;font:600 14px/1 var(--f);box-shadow:0 1px 4px rgba(0,0,0,.15);flex:none;white-space:nowrap}
+.lbx button:focus:not(:focus-visible){outline:none}
+.lbx .prev{left:10px}.lbx .next{right:10px}
+.lbx.hide .top,.lbx.hide .bot,.lbx.hide .nav{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -164,8 +173,9 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 </div></div>
 
 <dialog id="lb" aria-label="Photo viewer"><div class="lbx">
-  <div class="top"><span id="lbinfo"></span><button class="x" id="lbx" type="button" aria-label="Close">×</button></div>
+  <div class="top"><button class="back" id="lbx" type="button">‹ Back to photos</button><span id="lbinfo"></span></div>
   <div class="stage"><img id="lbimg" alt=""></div>
+  <button class="nav prev" id="lbprev" type="button" aria-label="Previous photo">‹</button><button class="nav next" id="lbnext" type="button" aria-label="Next photo">›</button>
   <div class="bot"><button class="bef-btn" id="lbbef" type="button" aria-pressed="false">Hold to see before</button><a class="bef-btn" id="lbfull" target="_blank" rel="noopener" style="text-decoration:none">Open full size ↗</a></div>
 </div></dialog>
 
@@ -213,15 +223,31 @@ function holdBtn(btn,on,off){const st=e=>{e.preventDefault();btn.setAttribute("a
   btn.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")st(e)});btn.addEventListener("keyup",en)}
 document.querySelectorAll(".pc .bef-btn").forEach(b=>{const box=b.closest(".pc").querySelector(".pbox");holdBtn(b,()=>box.classList.add("showbef"),()=>box.classList.remove("showbef"))});
 let lbp=null;
-holdBtn($("lbbef"),()=>{if(lbp.orig)$("lbimg").src=lbp.orig.replace(/_t\.jpg$/,".jpg")},()=>{$("lbimg").src=img(lbp,cur[lbp.id],2)});
 document.addEventListener("click",e=>{
-  const o=e.target.closest("[data-open]");if(o){lbp=byId(o.dataset.open);$("lbimg").src=img(lbp,cur[lbp.id],2);$("lbfull").href=img(lbp,cur[lbp.id]);$("lbbef").hidden=!lbp.orig;$("lbinfo").textContent=`${lbp.sec} · ${lbp.id}${lbp.style?" · "+CONFIG.styles[lbp.style]:""} · ${cur[lbp.id]}`;$("lb").showModal();return}
+  const o=e.target.closest("[data-open]");if(o){showLB(byId(o.dataset.open));$("lb").showModal();goFS();return}
   const vb=e.target.closest("[data-ver]");if(vb){cur[vb.closest(".pc").dataset.id]=vb.dataset.ver;draw();return}
   const al=e.target.closest("[data-all]");if(al){EDITS[+al.dataset.all][1].forEach(y=>{const k=K(y[0],latest(byId(y[0]))[0]);const z=fb[k]||(fb[k]={});if(!z.s)z.s="ok"});save();draw();return}
   const b=e.target.closest("[data-act]");if(!b)return;const c=b.closest(".pc"),id=c.dataset.id,k=K(id,cur[id]);const x=fb[k]||(fb[k]={});
   x.s=x.s===b.dataset.act?undefined:b.dataset.act;if(!x.s&&!x.note)delete fb[k];save();draw();if(x.s==="chg")c.querySelector("textarea").focus()});
 document.addEventListener("input",e=>{const ta=e.target.closest(".pc textarea");if(!ta)return;const id=ta.closest(".pc").dataset.id;(fb[K(id,cur[id])]||(fb[K(id,cur[id])]={})).note=ta.value;save()});
-$("lbx").onclick=()=>$("lb").close();$("lb").addEventListener("click",e=>{if(e.target.classList.contains("stage"))$("lb").close()});
+// full-screen viewer: sharp 3000px first, then the full-resolution file
+let lbTok=0;
+function showLB(p){lbp=p;const t=++lbTok,l=cur[p.id],im=$("lbimg");im.src=img(p,l,2);$("lbfull").href=img(p,l);$("lbbef").hidden=!p.orig;
+  $("lbinfo").textContent=`${p.sec} · ${p.id}${p.style?" · "+CONFIG.styles[p.style]:""} · ${l}`;
+  const i=P.indexOf(p);$("lbprev").style.visibility=i>0?"":"hidden";$("lbnext").style.visibility=i<P.length-1?"":"hidden";
+  const big=new Image();big.onload=()=>{if(t===lbTok&&!$("lbbef").matches('[aria-pressed="true"]'))im.src=big.src};big.src=img(p,l)}
+function goFS(){const d=document.documentElement;try{(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)?.catch?.(()=>{})}catch(e){}}
+function exitFS(){try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+holdBtn($("lbbef"),()=>{if(lbp.orig)$("lbimg").src=lbp.orig.replace(/_t\.jpg$/,".jpg")},()=>{$("lbimg").src=img(lbp,cur[lbp.id])});
+const step=d=>{const i=P.indexOf(lbp)+d;if(i>=0&&i<P.length)showLB(P[i])};
+$("lbprev").onclick=()=>step(-1);$("lbnext").onclick=()=>step(1);
+$("lb").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+$("lbx").onclick=()=>$("lb").close();$("lb").addEventListener("close",()=>{exitFS();$("lb").querySelector(".lbx").classList.remove("hide")});
+let tx=null,ty=null;$("lb").querySelector(".stage").addEventListener("touchstart",e=>{if(e.touches.length>1){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$("lb").querySelector(".stage").addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)&&(window.visualViewport?.scale||1)<=1.01)step(dx<0?1:-1)});
+// tap the photo to hide / show the buttons
+$("lb").querySelector(".stage").addEventListener("click",()=>$("lb").querySelector(".lbx").classList.toggle("hide"));
 const stat=p=>{const l=latest(p)[0],x=fb[K(p.id,l)]||{};return x.s||"no"};
 $("review").onclick=async()=>{const b=$("review");const ok=P.filter(p=>stat(p)==="ok").length,ch=P.filter(p=>stat(p)==="chg");
   if(!ok&&!ch.length){$("saved").textContent="Approve a photo or request a change first.";return}
