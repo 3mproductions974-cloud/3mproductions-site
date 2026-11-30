@@ -136,6 +136,7 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 .lbx .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0;display:block}
 .lbx .top,.lbx .bot{position:absolute;left:0;right:0;z-index:2;transition:opacity .25s}
 .lbx .top{top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;font:500 12px/1.3 var(--fm)}
+.lbx .top span[hidden]{display:none}
 .lbx .top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:7px 10px;border-radius:8px}
 .lbx .x{border:0;background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#111;width:42px;height:42px;border-radius:50%;font-size:24px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.15);flex:none}
 .lbx .bot{bottom:0;display:flex;justify-content:center;gap:10px;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
@@ -174,7 +175,7 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 </div></div>
 
 <dialog id="lb" aria-label="Photo viewer"><div class="lbx">
-  <div class="top"><button class="back" id="lbx" type="button">‹ Back to photos</button><span id="lbinfo"></span></div>
+  <div class="top"><button class="back" id="lbx" type="button">‹ Back to photos</button><span id="lbinfo" hidden></span></div>
   <div class="stage"><img id="lbimg" alt=""></div>
   <button class="nav prev" id="lbprev" type="button" aria-label="Previous photo">‹</button><button class="nav next" id="lbnext" type="button" aria-label="Next photo">›</button>
   <div class="bot"><button class="bef-btn" id="lbbef" type="button" aria-pressed="false">Hold to see before</button><a class="bef-btn" id="lbfull" target="_blank" rel="noopener" style="text-decoration:none">Open full size ↗</a></div>
