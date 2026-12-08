@@ -196,11 +196,14 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 const CONFIG={project:"Pullman Doha",formKey:"8feec9d0-0083-4321-9d2b-3dac5e731851",
   styles:{natural:"Natural",sunlight:"Daylight",sunset:"Warm daylight"},client:"Nadine",
   // approved by the client and delivered in full resolution: id → delivery date
+  // ids Mansour reopened: clears a client's locked approval
+  reopen:[],
   delivered:{"DSC06787_HDR":"30 Nov","DSC06873":"30 Nov","DSC07023_HDR-1":"30 Nov","DSC07100_HDR":"30 Nov","DSC07142_HDR-1":"30 Nov","DSC07167_HDR":"30 Nov","DSC07492_HDR":"30 Nov","DSC09712_HDR":"30 Nov","DSC09852":"30 Nov","DSC09906":"30 Nov"}};
 // EDITS = [[section title, [[photo id, style, [[version, file (in e/), date], ...], original thumb], ...]], ...]
 const EDITS=[["2705 · Executive Deluxe Suite", [["DSC06787_HDR", "sunset", [["V1", "DSC06787_HDR_v1.jpg", "30 Nov"]], "../p/r-2705/DSC06786_t.jpg"]]], ["3108 · Exclusive Suite", [["DSC06873", "sunset", [["V1", "DSC06873_v1.jpg", "30 Nov"]], "../p/r-3108/DSC06873_t.jpg"]]], ["3902 · Two-bedroom apartment", [["DSC07023_HDR-1", "sunset", [["V1", "DSC07023_HDR-1_v1.jpg", "30 Nov"]], "../p/r-3902/DSC07022_t.jpg"]]], ["4501 · Three-bedroom apartment", [["DSC07100_HDR", "sunset", [["V1", "DSC07100_HDR_v1.jpg", "30 Nov"]], "../p/r-4501/DSC07099_t.jpg"]]], ["Meeting rooms & Bridal Suite", [["DSC07142_HDR-1", "sunset", [["V1", "DSC07142_HDR-1_v1.jpg", "30 Nov"]], "../p/meeting-rooms/DSC07141_t.jpg"], ["DSC07167_HDR", "sunset", [["V1", "DSC07167_HDR_v1.jpg", "30 Nov"]], "../p/meeting-rooms/DSC07166_t.jpg"]]], ["The Junction · Setup A", [["DSC07853", "sunset", [["V1", "DSC07853_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07853_t.jpg"], ["DSC08195", "sunset", [["V1", "DSC08195_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08195_t.jpg"], ["DSC08024", "sunset", [["V1", "DSC08024_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08024_t.jpg"], ["DSC08136", "sunset", [["V1", "DSC08136_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08136_t.jpg"], ["DSC07765", "sunset", [["V1", "DSC07765_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07765_t.jpg"], ["DSC08123", "sunset", [["V1", "DSC08123_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08123_t.jpg"], ["DSC07583", "sunset", [["V1", "DSC07583_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07583_t.jpg"], ["DSC07812", "sunset", [["V1", "DSC07812_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07812_t.jpg"], ["DSC07876", "sunset", [["V1", "DSC07876_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07876_t.jpg"], ["DSC08163", "sunset", [["V1", "DSC08163_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08163_t.jpg"]]], ["The Junction · The outlet & place", [["DSC07492_HDR", "sunset", [["V1", "DSC07492_HDR_v1.jpg", "30 Nov"]], "../p/junction-outlet/DSC07493_t.jpg"]]], ["The Avenue", [["DSC09712_HDR", "sunset", [["V1", "DSC09712_HDR_v1.jpg", "30 Nov"]], "../p/avenue-kids/DSC09711_t.jpg"]]], ["Exterior & architecture", [["DSC09852", "sunset", [["V1", "DSC09852_v1.jpg", "30 Nov"]], "../p/lobby/DSC09852_t.jpg"], ["DSC09906", "sunset", [["V1", "DSC09906_v1.jpg", "30 Nov"]], "../p/exterior/DSC09906_t.jpg"]]]];
 const KEY="pullman-edit-review-v1",$=id=>document.getElementById(id);
 let fb={};try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.fb)fb=s.fb}catch(e){}
+(CONFIG.reopen||[]).forEach(id=>Object.keys(fb).forEach(k=>{if(k.startsWith(id+"_")&&fb[k].locked){delete fb[k].locked;delete fb[k].s}}));
 function save(){try{localStorage.setItem(KEY,JSON.stringify({fb,t:Date.now()}));$("saved").textContent="Saved on this device · not sent yet"}catch(e){}}
 const P=[];EDITS.forEach(([sec,list])=>list.forEach(x=>P.push({sec,id:x[0],style:x[1],vers:x[2],orig:x[3]})));
 const nm=id=>id.replace(/_HDR.*$/,""),byId=id=>P.find(p=>p.id===id),latest=p=>p.vers[p.vers.length-1],K=(id,l)=>id+"_"+l;
@@ -209,6 +212,7 @@ const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const img=(p,l,t)=>{const v=p.vers.find(x=>x[0]===l);return "e/"+v[1].replace(/\.jpg$/,t===1?"_t.jpg":t===2?"_l.jpg":".jpg")+"?w=3"};
 const DLV=p=>CONFIG.delivered[p.id]&&latest(p)[0]==="V1"?CONFIG.delivered[p.id]:null;
 const TODO=P.filter(p=>!DLV(p));
+const LOCK=p=>{const z=fb[K(p.id,latest(p)[0])];return !!(z&&z.s==="ok"&&z.locked)};
 $("all").textContent=TODO.length;
 $("legend").innerHTML=`<span class="d">✓ ${P.length-TODO.length} approved & delivered</span><span>${TODO.length} submitted for review</span>`;
 $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div class="sh"><div><h2>${sec}</h2><p>${list.length} photo${list.length>1?"s":""}</p></div>
@@ -217,7 +221,7 @@ $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div 
    <div class="pbox" data-open="${p.id}">${p.orig?`<img class="bef" src="${p.orig}" alt="" loading="lazy">`:""}<img class="aft" alt="${sec}, ${nm(p.id)}" loading="lazy"><span class="num">${nm(p.id)}</span>${p.style?`<span class="stl">${CONFIG.styles[p.style]}</span>`:""}${DLV(p)?`<span class="sbadge del">Delivered ✓</span>`:`<span class="sbadge sub">Submitted · ${latest(p)[2]}</span>`}<span class="new" hidden></span><span class="beftag">Before</span></div>
    <div class="pb"><div class="prow"><span class="vrow"></span></div>
    <div class="old" hidden></div><p class="roinfo" hidden></p>${DLV(p)?`<p class="delinfo">Approved and delivered in full resolution · ${DLV(p)}</p>`:""}
-   <div class="acts"${DLV(p)?" data-dlv":""}><button type="button" class="a-ok" data-act="ok">Approve ✓</button><button type="button" class="a-chg" data-act="chg">Request changes</button></div>
+   <p class="delinfo lkinfo" hidden>Approved ✓ · sent to 3MProductions</p><div class="acts"${DLV(p)?" data-dlv":""}><button type="button" class="a-ok" data-act="ok">Approve ✓</button><button type="button" class="a-chg" data-act="chg">Request changes</button></div>
    <textarea placeholder="What should we change? e.g. brighten the window on the left" hidden></textarea></div></article>`}).join("")}</div></section>`).join("");
 function draw(){
   document.querySelectorAll(".pc").forEach(c=>{const p=byId(c.dataset.id),l=cur[p.id],L=latest(p)[0],isL=l===L,x=fb[K(p.id,l)]||{};
@@ -228,7 +232,7 @@ function draw(){
     const prev=p.vers.slice(0,-1).map(v=>[v[0],fb[K(p.id,v[0])]]).filter(([,z])=>z&&z.s==="chg"&&z.note);
     const old=c.querySelector(".old");old.hidden=!(isL&&prev.length);old.innerHTML=prev.map(([v,z])=>`<b>Your notes on ${v}</b>${esc(z.note).replace(/\n/g,"<br>")}`).join("");
     const ro=c.querySelector(".roinfo");ro.hidden=isL;ro.textContent=isL?"":`You're looking at an earlier version (${l}). Your feedback goes on the latest one.`;
-    const dl=!!DLV(p);c.classList.toggle("dlv",dl);c.querySelector(".acts").hidden=!isL||dl;c.querySelector(".a-ok").setAttribute("aria-pressed",x.s==="ok");c.querySelector(".a-chg").setAttribute("aria-pressed",x.s==="chg");
+    const dl=!!DLV(p),lk=!dl&&isL&&LOCK(p);c.classList.toggle("dlv",dl);c.querySelector(".acts").hidden=!isL||dl||lk;c.querySelector(".lkinfo").hidden=!lk;c.querySelector(".a-ok").setAttribute("aria-pressed",x.s==="ok");c.querySelector(".a-chg").setAttribute("aria-pressed",x.s==="chg");
     const ta=c.querySelector("textarea");ta.hidden=!isL||dl||x.s!=="chg";if(document.activeElement!==ta)ta.value=x.note||""});
   let n=0;EDITS.forEach(([sec,list],si)=>{const td=list.map(y=>byId(y[0])).filter(p=>!DLV(p)),dv=list.length-td.length;
     const k=td.filter(p=>{const z=fb[K(p.id,latest(p)[0])];return z&&z.s}).length,ok=td.filter(p=>{const z=fb[K(p.id,latest(p)[0])];return z&&z.s==="ok"}).length;n+=k;
@@ -245,7 +249,7 @@ document.addEventListener("click",e=>{
   const o=e.target.closest("[data-open]");if(o){showLB(byId(o.dataset.open));$("lb").showModal();goFS();return}
   const vb=e.target.closest("[data-ver]");if(vb){cur[vb.closest(".pc").dataset.id]=vb.dataset.ver;draw();return}
   const al=e.target.closest("[data-all]");if(al){EDITS[+al.dataset.all][1].forEach(y=>{if(DLV(byId(y[0])))return;const k=K(y[0],latest(byId(y[0]))[0]);const z=fb[k]||(fb[k]={});if(!z.s)z.s="ok"});save();draw();return}
-  const b=e.target.closest("[data-act]");if(!b)return;const c=b.closest(".pc"),id=c.dataset.id,k=K(id,cur[id]);const x=fb[k]||(fb[k]={});
+  const b=e.target.closest("[data-act]");if(!b)return;const c=b.closest(".pc"),id=c.dataset.id,k=K(id,cur[id]);const x=fb[k]||(fb[k]={});if(x.locked||DLV(byId(id)))return;
   x.s=x.s===b.dataset.act?undefined:b.dataset.act;if(!x.s&&!x.note)delete fb[k];save();draw();if(x.s==="chg")c.querySelector("textarea").focus()});
 document.addEventListener("input",e=>{const ta=e.target.closest(".pc textarea");if(!ta)return;const id=ta.closest(".pc").dataset.id;(fb[K(id,cur[id])]||(fb[K(id,cur[id])]={})).note=ta.value;save()});
 // full-screen viewer: sharp 3000px first, then the full-resolution file
@@ -275,7 +279,7 @@ $("review").onclick=async()=>{const b=$("review");const ok=TODO.filter(p=>stat(p
   try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
       body:JSON.stringify({access_key:CONFIG.formKey,subject:`${CONFIG.project} · edited photos feedback (${ch.length} with changes${ok?`, ${ok} approved`:""})`,from_name:"Pullman edited photos page",
       name:CONFIG.client,changes:text})});
-    const j=await r.json();if(!j.success)throw 0;
+    const j=await r.json();if(!j.success)throw 0;TODO.forEach(p=>{const z=fb[K(p.id,latest(p)[0])];if(z&&z.s==="ok")z.locked=true});save();draw();
     $("saved").textContent="Sent ✓ "+new Date().toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · thank you!";b.textContent="Sent ✓";
     setTimeout(()=>{b.disabled=false;b.textContent="Send feedback"},4000);
   }catch(err){$("saved").textContent="Sending didn't work. Please try again.";b.disabled=false;b.textContent="Send feedback"}};
