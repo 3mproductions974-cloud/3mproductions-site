@@ -111,7 +111,13 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 .allok{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:500;color:var(--ink-strong)}
 .allok:hover{border-color:var(--ok);color:var(--ok)}
 .pc{background:var(--panel);border-radius:18px;overflow:hidden;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .15s}
-.pc.ok{outline-color:var(--ok)}.pc.chg{outline-color:var(--warn)}
+.pc.ok{outline-color:var(--ok)}
+.pbox .sbadge{position:absolute;right:10px;top:10px;font:600 11px/1 var(--fm);padding:6px 8px;border-radius:6px;color:#fff;letter-spacing:.02em}
+.sbadge.del{background:var(--ok)}.sbadge.sub{background:rgba(0,0,0,.6)}
+.delinfo{margin:0;font-size:13.5px;color:var(--ok);font-weight:500}
+.pc.dlv{outline-color:transparent}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}.legend span{font:500 13px/1 var(--f);padding:9px 12px;border-radius:999px;border:1px solid var(--line)}
+.legend .d{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}.pc.chg{outline-color:var(--warn)}
 .pbox{position:relative;aspect-ratio:3/2;background:var(--panel-2);cursor:zoom-in}
 .pbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .pbox .bef{opacity:0;transition:opacity .15s;z-index:1}
@@ -169,6 +175,7 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
   </div>
 </div>
 
+<div class="wrap"><div class="legend" id="legend"></div></div>
 <main id="secs"></main>
 
 <div class="bar"><div class="wrap">
@@ -187,7 +194,9 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 
 <script>
 const CONFIG={project:"Pullman Doha",formKey:"8feec9d0-0083-4321-9d2b-3dac5e731851",
-  styles:{natural:"Natural",sunlight:"Daylight",sunset:"Warm daylight"},client:"Nadine"};
+  styles:{natural:"Natural",sunlight:"Daylight",sunset:"Warm daylight"},client:"Nadine",
+  // approved by the client and delivered in full resolution: id → delivery date
+  delivered:{"DSC06787_HDR":"30 Nov","DSC06873":"30 Nov","DSC07023_HDR-1":"30 Nov","DSC07100_HDR":"30 Nov","DSC07142_HDR-1":"30 Nov","DSC07167_HDR":"30 Nov","DSC07492_HDR":"30 Nov","DSC09712_HDR":"30 Nov","DSC09852":"30 Nov","DSC09906":"30 Nov"}};
 // EDITS = [[section title, [[photo id, style, [[version, file (in e/), date], ...], original thumb], ...]], ...]
 const EDITS=[["2705 · Executive Deluxe Suite", [["DSC06787_HDR", "sunset", [["V1", "DSC06787_HDR_v1.jpg", "30 Nov"]], "../p/r-2705/DSC06786_t.jpg"]]], ["3108 · Exclusive Suite", [["DSC06873", "sunset", [["V1", "DSC06873_v1.jpg", "30 Nov"]], "../p/r-3108/DSC06873_t.jpg"]]], ["3902 · Two-bedroom apartment", [["DSC07023_HDR-1", "sunset", [["V1", "DSC07023_HDR-1_v1.jpg", "30 Nov"]], "../p/r-3902/DSC07022_t.jpg"]]], ["4501 · Three-bedroom apartment", [["DSC07100_HDR", "sunset", [["V1", "DSC07100_HDR_v1.jpg", "30 Nov"]], "../p/r-4501/DSC07099_t.jpg"]]], ["Meeting rooms & Bridal Suite", [["DSC07142_HDR-1", "sunset", [["V1", "DSC07142_HDR-1_v1.jpg", "30 Nov"]], "../p/meeting-rooms/DSC07141_t.jpg"], ["DSC07167_HDR", "sunset", [["V1", "DSC07167_HDR_v1.jpg", "30 Nov"]], "../p/meeting-rooms/DSC07166_t.jpg"]]], ["The Junction · Setup A", [["DSC07853", "sunset", [["V1", "DSC07853_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07853_t.jpg"], ["DSC08195", "sunset", [["V1", "DSC08195_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08195_t.jpg"], ["DSC08024", "sunset", [["V1", "DSC08024_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08024_t.jpg"], ["DSC08136", "sunset", [["V1", "DSC08136_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08136_t.jpg"], ["DSC07765", "sunset", [["V1", "DSC07765_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07765_t.jpg"], ["DSC08123", "sunset", [["V1", "DSC08123_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08123_t.jpg"], ["DSC07583", "sunset", [["V1", "DSC07583_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07583_t.jpg"], ["DSC07812", "sunset", [["V1", "DSC07812_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07812_t.jpg"], ["DSC07876", "sunset", [["V1", "DSC07876_v1.jpg", "9 Dec"]], "../p/junction-a/DSC07876_t.jpg"], ["DSC08163", "sunset", [["V1", "DSC08163_v1.jpg", "9 Dec"]], "../p/junction-a/DSC08163_t.jpg"]]], ["The Junction · The outlet & place", [["DSC07492_HDR", "sunset", [["V1", "DSC07492_HDR_v1.jpg", "30 Nov"]], "../p/junction-outlet/DSC07493_t.jpg"]]], ["The Avenue", [["DSC09712_HDR", "sunset", [["V1", "DSC09712_HDR_v1.jpg", "30 Nov"]], "../p/avenue-kids/DSC09711_t.jpg"]]], ["Exterior & architecture", [["DSC09852", "sunset", [["V1", "DSC09852_v1.jpg", "30 Nov"]], "../p/lobby/DSC09852_t.jpg"], ["DSC09906", "sunset", [["V1", "DSC09906_v1.jpg", "30 Nov"]], "../p/exterior/DSC09906_t.jpg"]]]];
 const KEY="pullman-edit-review-v1",$=id=>document.getElementById(id);
@@ -198,14 +207,17 @@ const nm=id=>id.replace(/_HDR.*$/,""),byId=id=>P.find(p=>p.id===id),latest=p=>p.
 const cur={};P.forEach(p=>cur[p.id]=latest(p)[0]);
 const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const img=(p,l,t)=>{const v=p.vers.find(x=>x[0]===l);return "e/"+v[1].replace(/\.jpg$/,t===1?"_t.jpg":t===2?"_l.jpg":".jpg")+"?w=3"};
-$("all").textContent=P.length;
+const DLV=p=>CONFIG.delivered[p.id]&&latest(p)[0]==="V1"?CONFIG.delivered[p.id]:null;
+const TODO=P.filter(p=>!DLV(p));
+$("all").textContent=TODO.length;
+$("legend").innerHTML=`<span class="d">✓ ${P.length-TODO.length} approved & delivered</span><span>${TODO.length} submitted for review</span>`;
 $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div class="sh"><div><h2>${sec}</h2><p>${list.length} photo${list.length>1?"s":""}</p></div>
   <div class="r"><span class="cnt" data-cnt="${si}"></span><button type="button" class="allok" data-all="${si}">Approve all</button></div></div>
   <div class="grid">${list.map(x=>{const p=byId(x[0]);return `<article class="pc" data-id="${p.id}">
-   <div class="pbox" data-open="${p.id}">${p.orig?`<img class="bef" src="${p.orig}" alt="" loading="lazy">`:""}<img class="aft" alt="${sec}, ${nm(p.id)}" loading="lazy"><span class="num">${nm(p.id)}</span>${p.style?`<span class="stl">${CONFIG.styles[p.style]}</span>`:""}<span class="new" hidden></span><span class="beftag">Before</span></div>
+   <div class="pbox" data-open="${p.id}">${p.orig?`<img class="bef" src="${p.orig}" alt="" loading="lazy">`:""}<img class="aft" alt="${sec}, ${nm(p.id)}" loading="lazy"><span class="num">${nm(p.id)}</span>${p.style?`<span class="stl">${CONFIG.styles[p.style]}</span>`:""}${DLV(p)?`<span class="sbadge del">Delivered ✓</span>`:`<span class="sbadge sub">Submitted · ${latest(p)[2]}</span>`}<span class="new" hidden></span><span class="beftag">Before</span></div>
    <div class="pb"><div class="prow"><span class="vrow"></span></div>
-   <div class="old" hidden></div><p class="roinfo" hidden></p>
-   <div class="acts"><button type="button" class="a-ok" data-act="ok">Approve ✓</button><button type="button" class="a-chg" data-act="chg">Request changes</button></div>
+   <div class="old" hidden></div><p class="roinfo" hidden></p>${DLV(p)?`<p class="delinfo">Approved and delivered in full resolution · ${DLV(p)}</p>`:""}
+   <div class="acts"${DLV(p)?" data-dlv":""}><button type="button" class="a-ok" data-act="ok">Approve ✓</button><button type="button" class="a-chg" data-act="chg">Request changes</button></div>
    <textarea placeholder="What should we change? e.g. brighten the window on the left" hidden></textarea></div></article>`}).join("")}</div></section>`).join("");
 function draw(){
   document.querySelectorAll(".pc").forEach(c=>{const p=byId(c.dataset.id),l=cur[p.id],L=latest(p)[0],isL=l===L,x=fb[K(p.id,l)]||{};
@@ -216,10 +228,12 @@ function draw(){
     const prev=p.vers.slice(0,-1).map(v=>[v[0],fb[K(p.id,v[0])]]).filter(([,z])=>z&&z.s==="chg"&&z.note);
     const old=c.querySelector(".old");old.hidden=!(isL&&prev.length);old.innerHTML=prev.map(([v,z])=>`<b>Your notes on ${v}</b>${esc(z.note).replace(/\n/g,"<br>")}`).join("");
     const ro=c.querySelector(".roinfo");ro.hidden=isL;ro.textContent=isL?"":`You're looking at an earlier version (${l}). Your feedback goes on the latest one.`;
-    c.querySelector(".acts").hidden=!isL;c.querySelector(".a-ok").setAttribute("aria-pressed",x.s==="ok");c.querySelector(".a-chg").setAttribute("aria-pressed",x.s==="chg");
-    const ta=c.querySelector("textarea");ta.hidden=!isL||x.s!=="chg";if(document.activeElement!==ta)ta.value=x.note||""});
-  let n=0;EDITS.forEach(([sec,list],si)=>{const k=list.filter(y=>{const z=fb[K(y[0],latest(byId(y[0]))[0])];return z&&z.s}).length,ok=list.filter(y=>{const z=fb[K(y[0],latest(byId(y[0]))[0])];return z&&z.s==="ok"}).length;n+=k;
-    const e=document.querySelector(`[data-cnt="${si}"]`);e.textContent=`${ok} / ${list.length} approved`});
+    const dl=!!DLV(p);c.classList.toggle("dlv",dl);c.querySelector(".acts").hidden=!isL||dl;c.querySelector(".a-ok").setAttribute("aria-pressed",x.s==="ok");c.querySelector(".a-chg").setAttribute("aria-pressed",x.s==="chg");
+    const ta=c.querySelector("textarea");ta.hidden=!isL||dl||x.s!=="chg";if(document.activeElement!==ta)ta.value=x.note||""});
+  let n=0;EDITS.forEach(([sec,list],si)=>{const td=list.map(y=>byId(y[0])).filter(p=>!DLV(p)),dv=list.length-td.length;
+    const k=td.filter(p=>{const z=fb[K(p.id,latest(p)[0])];return z&&z.s}).length,ok=td.filter(p=>{const z=fb[K(p.id,latest(p)[0])];return z&&z.s==="ok"}).length;n+=k;
+    const e=document.querySelector(`[data-cnt="${si}"]`);e.textContent=td.length?`${ok} / ${td.length} approved${dv?` · ${dv} delivered`:""}`:`${dv} delivered ✓`;
+    const ab=document.querySelector(`[data-all="${si}"]`);if(ab)ab.hidden=!td.length});
   $("done").textContent=n}
 // hold to see the unedited photo
 function holdBtn(btn,on,off){const st=e=>{e.preventDefault();btn.setAttribute("aria-pressed","true");on()},en=()=>{btn.setAttribute("aria-pressed","false");off()};
@@ -230,7 +244,7 @@ let lbp=null;
 document.addEventListener("click",e=>{
   const o=e.target.closest("[data-open]");if(o){showLB(byId(o.dataset.open));$("lb").showModal();goFS();return}
   const vb=e.target.closest("[data-ver]");if(vb){cur[vb.closest(".pc").dataset.id]=vb.dataset.ver;draw();return}
-  const al=e.target.closest("[data-all]");if(al){EDITS[+al.dataset.all][1].forEach(y=>{const k=K(y[0],latest(byId(y[0]))[0]);const z=fb[k]||(fb[k]={});if(!z.s)z.s="ok"});save();draw();return}
+  const al=e.target.closest("[data-all]");if(al){EDITS[+al.dataset.all][1].forEach(y=>{if(DLV(byId(y[0])))return;const k=K(y[0],latest(byId(y[0]))[0]);const z=fb[k]||(fb[k]={});if(!z.s)z.s="ok"});save();draw();return}
   const b=e.target.closest("[data-act]");if(!b)return;const c=b.closest(".pc"),id=c.dataset.id,k=K(id,cur[id]);const x=fb[k]||(fb[k]={});
   x.s=x.s===b.dataset.act?undefined:b.dataset.act;if(!x.s&&!x.note)delete fb[k];save();draw();if(x.s==="chg")c.querySelector("textarea").focus()});
 document.addEventListener("input",e=>{const ta=e.target.closest(".pc textarea");if(!ta)return;const id=ta.closest(".pc").dataset.id;(fb[K(id,cur[id])]||(fb[K(id,cur[id])]={})).note=ta.value;save()});
@@ -254,7 +268,7 @@ $("lb").querySelector(".stage").addEventListener("touchend",e=>{if(tx===null)ret
 // tap the photo to hide / show the buttons
 $("lb").querySelector(".stage").addEventListener("click",()=>$("lb").querySelector(".lbx").classList.toggle("hide"));
 const stat=p=>{const l=latest(p)[0],x=fb[K(p.id,l)]||{};return x.s||"no"};
-$("review").onclick=async()=>{const b=$("review");const ok=P.filter(p=>stat(p)==="ok").length,ch=P.filter(p=>stat(p)==="chg");
+$("review").onclick=async()=>{const b=$("review");const ok=TODO.filter(p=>stat(p)==="ok").length,ch=TODO.filter(p=>stat(p)==="chg");
   if(!ok&&!ch.length){$("saved").textContent="Approve a photo or request a change first.";return}
   const text=ch.length?ch.map(p=>{const l=latest(p)[0],x=fb[K(p.id,l)];return `${p.sec} · ${nm(p.id)} (${l})\n   ${(x.note||"no comment written").replace(/\n/g,"\n   ")}`}).join("\n\n"):"No changes requested.";
   b.disabled=true;b.textContent="Sending…";
