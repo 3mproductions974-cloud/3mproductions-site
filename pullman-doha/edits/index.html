@@ -278,7 +278,7 @@ $("review").onclick=async()=>{const b=$("review");const ok=TODO.filter(p=>stat(p
   b.disabled=true;b.textContent="Sending…";
   try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
       body:JSON.stringify({access_key:CONFIG.formKey,subject:`${CONFIG.project} · edited photos feedback (${ch.length} with changes${ok?`, ${ok} approved`:""})`,from_name:"Pullman edited photos page",
-      name:CONFIG.client,changes:text})});
+      name:CONFIG.client,approved:(()=>{const A=TODO.filter(p=>stat(p)==="ok");return A.length?A.map(p=>`${p.sec} · ${nm(p.id)}`).join("\n"):"None"})(),changes:text})});
     const j=await r.json();if(!j.success)throw 0;TODO.forEach(p=>{const z=fb[K(p.id,latest(p)[0])];if(z&&z.s==="ok")z.locked=true});save();draw();
     $("saved").textContent="Sent ✓ "+new Date().toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · thank you!";b.textContent="Sent ✓";
     setTimeout(()=>{b.disabled=false;b.textContent="Send feedback"},4000);
