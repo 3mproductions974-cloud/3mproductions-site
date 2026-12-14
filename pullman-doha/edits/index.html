@@ -215,13 +215,13 @@ const DLV=p=>CONFIG.delivered[p.id]&&latest(p)[0]==="V1"?CONFIG.delivered[p.id]:
 const TODO=P.filter(p=>!DLV(p));
 const LOCK=p=>{const z=fb[K(p.id,latest(p)[0])];return !!(z&&z.s==="ok"&&z.locked)};
 $("all").textContent=TODO.length;
-let TAB=location.hash==="#delivered"?"dlv":location.hash==="#all"?"all":(!TODO.length?"dlv":"rev");
-const inTab=p=>TAB==="all"?true:TAB==="dlv"?!!DLV(p):!DLV(p),VIS=()=>P.filter(inTab);
-function tabs(){$("legend").innerHTML=`<button type="button" class="tab" data-tab="rev" aria-pressed="${TAB==="rev"}">To review · ${TODO.length}</button><button type="button" class="tab d" data-tab="dlv" aria-pressed="${TAB==="dlv"}">✓ Approved & delivered · ${P.length-TODO.length}</button><button type="button" class="tab" data-tab="all" aria-pressed="${TAB==="all"}">All · ${P.length}</button>`;
+let TAB=(location.hash==="#delivered"||!TODO.length)?"dlv":"rev";
+const inTab=p=>TAB==="dlv"?!!DLV(p):!DLV(p),VIS=()=>P.filter(inTab);
+function tabs(){$("legend").innerHTML=`<button type="button" class="tab" data-tab="rev" aria-pressed="${TAB==="rev"}">To review · ${TODO.length}</button><button type="button" class="tab d" data-tab="dlv" aria-pressed="${TAB==="dlv"}">✓ Approved & delivered · ${P.length-TODO.length}</button>`;
   document.querySelectorAll(".pc").forEach(c=>c.hidden=!inTab(byId(c.dataset.id)));
   document.querySelectorAll("section.area").forEach(s=>s.hidden=![...s.querySelectorAll(".pc")].some(c=>!c.hidden));
   document.querySelectorAll(".rev-only").forEach(e=>e.hidden=TAB!=="rev")}
-$("legend").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;TAB=b.dataset.tab;history.replaceState(null,"",TAB==="dlv"?"#delivered":TAB==="all"?"#all":location.pathname);tabs();scrollTo({top:$("legend").getBoundingClientRect().top+scrollY-80,behavior:"smooth"})});
+$("legend").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;TAB=b.dataset.tab;history.replaceState(null,"",TAB==="dlv"?"#delivered":location.pathname);tabs();scrollTo({top:$("legend").getBoundingClientRect().top+scrollY-80,behavior:"smooth"})});
 $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div class="sh"><div><h2>${sec}</h2><p>${list.length} photo${list.length>1?"s":""}</p></div>
   <div class="r"><span class="cnt" data-cnt="${si}"></span><button type="button" class="allok" data-all="${si}">Approve all</button></div></div>
   <div class="grid">${list.map(x=>{const p=byId(x[0]);return `<article class="pc" data-id="${p.id}">
