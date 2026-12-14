@@ -21,6 +21,7 @@ html{color-scheme:light}
 body{margin:0;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
+.pcard.ext{color:inherit;text-decoration:none;cursor:pointer}.pcard.ext:hover .soon{background:#fff;color:#111}
 </style>
 
 
@@ -912,7 +913,7 @@ const P=[
  {id:"wed1",f:"h",cat:"wedding",t:{en:"Film 1",fr:"Film 1"},n:{en:"Wedding",fr:"Mariage"}},
  {id:"tte",f:"h",cat:"short",ph:true,t:{en:"Through Their Eyes",fr:"Through Their Eyes"},c:{en:"IOM Qatar",fr:"OIM Qatar"},r:{en:"Director",fr:"Réalisateur"},g:"linear-gradient(135deg,#7a7a83,#2a2a2f)"},
  {id:"shots",f:"v",cat:"tutorial",t:{en:"Five shots for any car",fr:"Cinq plans pour n'importe quelle voiture"},d:{en:"Wide, low angle, close-up, high angle and profile: a simple shot list for car and product films.",fr:"Plan large, contre-plongée, gros plan, plongée et profil : une liste de plans simple pour la voiture et le produit."}},
- {id:"u17",f:"h",cat:"short",ph:true,t:{en:"FIFA U-17 World Cup Qatar 2025™ · Documentary Series",fr:"FIFA U-17 World Cup Qatar 2025™ · Série documentaire"},c:{en:"DAZN · 4 episodes",fr:"DAZN · 4 épisodes"},r:{en:"DP",fr:"Chef op"},g:"linear-gradient(150deg,#8a8f99,#25272c)"},
+ {id:"u17",f:"h",cat:"short",ph:true,t:{en:"FIFA U-17 World Cup Qatar 2025™ · Documentary Series",fr:"FIFA U-17 World Cup Qatar 2025™ · Série documentaire"},c:{en:"DAZN · 4 episodes",fr:"DAZN · 4 épisodes"},r:{en:"DP",fr:"Chef op"},g:"linear-gradient(150deg,#8a8f99,#25272c)",ext:"https://www.dazn.com/en-QA/competition/Competition:ivaeyznfgns21bak6dz4wgye9"},
  {id:"iced",f:"h",cat:"short",ph:true,t:{en:"(I Sleep in) an Iced Flesh of Promises",fr:"(I Sleep in) an Iced Flesh of Promises"},c:{en:"Short film",fr:"Court-métrage"},r:{en:"DP & editor",fr:"Chef op & monteur"},g:"linear-gradient(160deg,#a3a9b2,#3c4048)"}
 ];
 const HOME=["reel","empire","gq","dg","gimbal","luma"];
@@ -926,8 +927,9 @@ function card(p){
   const fmt=p.f==="v"?"9:16":"16:9";
   const sub=p.n?tx(p.n):p.ph?`${tx(p.c)} · ${tx(p.r)}`:(p.cat==="tutorial"?`${tx(CAT.tutorial)} · @mansourmelouli`:`${tx(p.c)} · ${tx(p.r)}`);
   const media=p.ph
-   ?`<div class="media" style="background:${p.g}"><span class="fmt">${fmt}</span><span class="soon">${lang==="fr"?"Extrait bientôt":"Clip coming soon"}</span></div>`
+   ?`<div class="media" style="background:${p.g}"><span class="fmt">${fmt}</span><span class="soon">${p.ext?(lang==="fr"?"Voir sur DAZN ↗":"Watch on DAZN ↗"):(lang==="fr"?"Extrait bientôt":"Clip coming soon")}</span></div>`
    :`<div class="media"><img src="media/${p.id}.jpg" alt="" loading="lazy"><video muted loop playsinline preload="none" aria-hidden="true"></video><span class="fmt">${fmt}</span><span class="playic"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></div>`;
+  if(p.ext)return `<a class="pcard ${p.f} ph ext" href="${p.ext}" target="_blank" rel="noopener" data-cat="${p.cat}">${media}<div><div class="t">${tx(p.t)}</div><div class="s">${sub}</div></div></a>`;
   return `<div ${p.ph?"":"role=\"button\" tabindex=\"0\""} class="pcard ${p.f}${p.ph?" ph":""}" data-id="${p.id}" data-f="${p.f}" data-cat="${p.cat}" ${p.ph?"":`aria-label="${tx(p.t)}"`}>${media}<div><div class="t">${tx(p.t)}</div><div class="s">${sub}</div></div></div>`;
 }
 let activeCard=null;
