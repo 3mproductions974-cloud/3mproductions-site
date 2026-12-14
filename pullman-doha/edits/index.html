@@ -117,6 +117,7 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 .delinfo{margin:0;font-size:13.5px;color:var(--ok);font-weight:500}
 .pc.dlv{outline-color:transparent}
 .legend{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 0}.legend span{font:500 13px/1 var(--f);padding:9px 12px;border-radius:999px;border:1px solid var(--line)}
+.legend .tab{font:600 14px/1 var(--f);padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}.legend .tab[aria-pressed="true"]{background:var(--ink,#111);color:#fff;border-color:transparent}.legend .tab.d[aria-pressed="true"]{background:var(--ok);color:#fff}
 .legend .d{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}.pc.chg{outline-color:var(--warn)}
 .pbox{position:relative;aspect-ratio:3/2;background:var(--panel-2);cursor:zoom-in}
 .pbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
@@ -214,7 +215,13 @@ const DLV=p=>CONFIG.delivered[p.id]&&latest(p)[0]==="V1"?CONFIG.delivered[p.id]:
 const TODO=P.filter(p=>!DLV(p));
 const LOCK=p=>{const z=fb[K(p.id,latest(p)[0])];return !!(z&&z.s==="ok"&&z.locked)};
 $("all").textContent=TODO.length;
-$("legend").innerHTML=`<span class="d">✓ ${P.length-TODO.length} approved & delivered</span><span>${TODO.length} submitted for review</span>`;
+let TAB=(location.hash==="#delivered"||!TODO.length)?"dlv":"rev";
+const inTab=p=>TAB==="dlv"?!!DLV(p):!DLV(p),VIS=()=>P.filter(inTab);
+function tabs(){$("legend").innerHTML=`<button type="button" class="tab" data-tab="rev" aria-pressed="${TAB==="rev"}">To review · ${TODO.length}</button><button type="button" class="tab d" data-tab="dlv" aria-pressed="${TAB==="dlv"}">✓ Approved & delivered · ${P.length-TODO.length}</button>`;
+  document.querySelectorAll(".pc").forEach(c=>c.hidden=!inTab(byId(c.dataset.id)));
+  document.querySelectorAll("section.area").forEach(s=>s.hidden=![...s.querySelectorAll(".pc")].some(c=>!c.hidden));
+  document.querySelectorAll(".rev-only").forEach(e=>e.hidden=TAB!=="rev")}
+$("legend").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;TAB=b.dataset.tab;history.replaceState(null,"",TAB==="dlv"?"#delivered":location.pathname);tabs();scrollTo({top:$("legend").getBoundingClientRect().top+scrollY-80,behavior:"smooth"})});
 $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div class="sh"><div><h2>${sec}</h2><p>${list.length} photo${list.length>1?"s":""}</p></div>
   <div class="r"><span class="cnt" data-cnt="${si}"></span><button type="button" class="allok" data-all="${si}">Approve all</button></div></div>
   <div class="grid">${list.map(x=>{const p=byId(x[0]);return `<article class="pc" data-id="${p.id}">
@@ -223,6 +230,7 @@ $("secs").innerHTML=EDITS.map(([sec,list],si)=>`<section class="wrap area"><div 
    <div class="old" hidden></div><p class="roinfo" hidden></p>${DLV(p)?`<p class="delinfo">Approved and delivered in full resolution · ${DLV(p)}</p>`:""}
    <p class="delinfo lkinfo" hidden>Approved ✓ · sent to 3MProductions</p><div class="acts"${DLV(p)?" data-dlv":""}><button type="button" class="a-ok" data-act="ok">Approve ✓</button><button type="button" class="a-chg" data-act="chg">Request changes</button></div>
    <textarea placeholder="What should we change? e.g. brighten the window on the left" hidden></textarea></div></article>`}).join("")}</div></section>`).join("");
+tabs();
 function draw(){
   document.querySelectorAll(".pc").forEach(c=>{const p=byId(c.dataset.id),l=cur[p.id],L=latest(p)[0],isL=l===L,x=fb[K(p.id,l)]||{};
     c.querySelector(".aft").src=img(p,l,1);
@@ -257,12 +265,12 @@ let lbTok=0;
 const DESK=matchMedia("(hover:hover) and (pointer:fine) and (min-width:900px)").matches;
 function showLB(p){lbp=p;const t=++lbTok,l=cur[p.id],im=$("lbimg");im.src=img(p,l);$("lbfull").href=img(p,l);$("lbbef").hidden=!p.orig;
   $("lbinfo").textContent=`${p.sec} · ${nm(p.id)}${p.style?" · "+CONFIG.styles[p.style]:""} · ${l}`;
-  const i=P.indexOf(p);$("lbprev").style.visibility=i>0?"":"hidden";$("lbnext").style.visibility=i<P.length-1?"":"hidden";
-  [-1,1].forEach(d=>{const q=P[i+d];if(q){const n=new Image();n.src=img(q,cur[q.id])}})}
+  const V=VIS(),i=V.indexOf(p);$("lbprev").style.visibility=i>0?"":"hidden";$("lbnext").style.visibility=i>=0&&i<V.length-1?"":"hidden";
+  [-1,1].forEach(d=>{const q=V[i+d];if(q){const n=new Image();n.src=img(q,cur[q.id])}})}
 function goFS(){const d=document.documentElement;try{(d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d)?.catch?.(()=>{})}catch(e){}}
 function exitFS(){try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 holdBtn($("lbbef"),()=>{if(lbp.orig)$("lbimg").src=lbp.orig.replace(/_t\.jpg$/,".jpg")},()=>{$("lbimg").src=img(lbp,cur[lbp.id])});
-const step=d=>{const i=P.indexOf(lbp)+d;if(i>=0&&i<P.length)showLB(P[i])};
+const step=d=>{const V=VIS(),i=V.indexOf(lbp)+d;if(i>=0&&i<V.length)showLB(V[i])};
 $("lbprev").onclick=()=>step(-1);$("lbnext").onclick=()=>step(1);
 $("lb").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
 $("lbx").onclick=()=>$("lb").close();$("lb").addEventListener("close",()=>{exitFS();$("lb").querySelector(".lbx").classList.remove("hide")});
