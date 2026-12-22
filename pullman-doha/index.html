@@ -128,6 +128,8 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 .soon{margin:0;padding:22px;border-radius:18px;background:var(--panel);color:var(--muted);text-align:center;font-size:14.5px}
 @media (max-width:720px){.exg{grid-template-columns:1fr}}
 footer{padding:48px 0 20px;text-align:center;font-size:13px;color:var(--muted)}
+.card.lk .seg{pointer-events:none;opacity:.55}.card.lk .pick:disabled{opacity:1}
+.sentnote{max-width:640px;margin:18px auto 0;padding:14px 18px;border-radius:14px;background:#e9f5ee;color:#1f5f3a;font-size:15px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -143,6 +145,7 @@ footer{padding:48px 0 20px;text-align:center;font-size:13px;color:var(--muted)}
 <div class="wrap intro">
   <span class="label">Pullman Doha · Photography</span>
   <h1>Photo selection</h1>
+  <p class="sentnote">✓ Your selection of 240 photos was sent on 26 Nov, thank you. Those sections are now closed and show the photos you chose. The only section still open is the <b>0607 Twin Room</b> (complimentary, choose 6).</p>
   <p>We prepared more photos than needed, so you can choose your favourites: as many or as few as you like in each room or space, up to 240 photos in total. For each photo you choose, you also pick one of three edit styles.</p>
   <div class="steps">
     <div><b>1. Choose your photos</b>Choose freely in each room and space (e.g. bedroom, kitchen, dining, living, bathroom). The counter at the bottom shows your total out of 240.</div>
@@ -192,6 +195,8 @@ const CONFIG={
   project:"Pullman Doha",
   deadline:"",            // e.g. "Please send your selection by 20 November 2026"
   formKey:"8feec9d0-0083-4321-9d2b-3dac5e731851",
+  // selection Nadine sent: these sections are closed and show only her chosen photos
+  sent:{date:"26 Nov",photos:{"r-2302":["DSC06817","DSC06826","DSC06831","DSC06835","DSC06849","DSC06854","DSC06859","DSC06858","DSC06838","DSC06842"],"r-2705":["DSC06775","DSC06782","DSC06786","DSC06800","DSC06792","DSC06804","DSC06811"],"r-3108":["DSC06873","DSC06883","DSC06871","DSC06889","DSC06930","DSC06937","DSC06907","DSC06923","DSC06901"],"r-3707":["DSC06949","DSC06955","DSC06995","DSC06978","DSC06941","DSC06962","DSC06972","DSC06993","DSC06984","DSC06991","DSC06953","DSC07001"],"r-3902":["DSC07005","DSC07013","DSC07022","DSC07032","DSC07046","DSC07049","DSC07059","DSC07011","DSC07015","DSC07028","DSC07018","DSC07040","DSC07047","DSC07056"],"r-4501":["DSC07074","DSC07089","DSC07099","DSC07105","DSC07109","DSC07123","DSC07061","DSC07065","DSC07070","DSC07093","DSC07063"],"s-2101":["DSC09953","DSC09955","DSC09957","DSC09972","DSC00008","DSC00036","DSC00091","DSC00128","DSC00144","DSC09951","DSC00195","DSC09977","DSC09985"],"s-2204":["DSC00203","DSC00207","DSC00212","DSC00217","DSC00333","DSC00339-1","DSC00376","DSC00444","DSC00214","DSC00218","DSC00211","DSC09988","DSC09990"],"s-4602":["DSC00226","DSC00221","DSC00239","DSC00255","DSC00267","DSC00279","DSC00286","DSC00296","DSC00467","DSC00620","DSC00785","DSC00812","DSC00839","DSC00653","DSC00702"],"ballroom":["DSC07209","DSC07213","DSC07221","DSC07245","DSC07253","DSC07408","DSC07409","DSC07229"],"meeting-rooms":["DSC07137","DSC07155","DSC07156","DSC07166","DSC07173","DSC07177","DSC07193","DSC07190","DSC07184","DSC07255","DSC07270","DSC07268","DSC07264","DSC07278","DSC07292","DSC07299","DSC07302","DSC07311","DSC07320","DSC07324","DSC07334","DSC07364","DSC07426","DSC07428","DSC07439","DSC07463","DSC07141","DSC07179"],"junction-a":["DSC07583","DSC07812","DSC08024","DSC08123","DSC08136","DSC08163","DSC08195","DSC07765","DSC07853","DSC07876"],"junction-b":["DSC08573","DSC08528","DSC08518","DSC08496","DSC08470","DSC08211","DSC08290","DSC08642"],"junction-outlet":["DSC07478","DSC07495","DSC07485","DSC07491"],"lounge":["DSC08693","DSC08697","DSC08705","DSC08710","DSC08788","DSC09044","DSC09107","DSC09145","DSC09407","DSC09503","DSC09509","DSC08692","DSC08708","DSC08759","DSC09083","DSC09184","DSC08702","DSC08880","DSC09389"],"gym":["DSC09518","DSC09520","DSC09524","DSC09546","DSC09526","DSC09542","DSC09554","DSC09532"],"avenue-kids":["DSC09589","DSC09581","DSC09603","DSC09701","DSC09703","DSC09705","DSC09711","DSC09718","DSC09727","DSC09736","DSC09739","DSC09744","DSC09761","DSC09766","DSC09771","DSC09779"],"maria-garden":["DSC09616","DSC09620","DSC09626","DSC09648","DSC09657","DSC09665","DSC09675","DSC09679","DSC09691"],"exterior":["DSC09894","DSC09905","DSC09945","DSC09877","DSC09880"],"lobby":["DSC09822","DSC09852","DSC09842","DSC09807"],"pool":["DSC00903","DSC00906","DSC00921","DSC00939","DSC00927","DSC00972-1","DSC01031","DSC01066","DSC01119","DSC01159","DSC01257","DSC01384","DSC01562","DSC01576","DSC01628","DSC00909","DSC00918"]}},
   styles:[["natural","Natural"],["sunlight","Daylight"],["sunset","Warm"]],
   // [folder, title, description, photos to choose, area]
   categories:[
@@ -231,6 +236,8 @@ const isFull=c=>BONUS.has(c)?Object.values(sel).filter(v=>v.cat===c).length>=quo
 const countCat=c=>Object.values(sel).filter(v=>v.cat===c).length;
 const src=(c,id,s,t)=>`p/${c}/${id}${t?"_t":""}.jpg`;
 CONFIG.categories.forEach(c=>{if(!PHOTOS[c[0]])PHOTOS[c[0]]=[]});
+const SENT=CONFIG.sent||{photos:{}},LK=k=>!!SENT.photos[k];
+Object.entries(SENT.photos).forEach(([k,ids])=>{PHOTOS[k]=ids.slice();Object.keys(sel).forEach(id=>{if(sel[id].cat===k&&!ids.includes(id))delete sel[id]});ids.forEach(id=>{sel[id]={cat:k,style:"sunset"}})});
 const cats=CONFIG.categories;
 const ALL=CONFIG.styles.map(x=>x[0]);const HAS={};cats.forEach(c=>PHOTOS[c[0]]=PHOTOS[c[0]].map(p=>{const id=typeof p==="string"?p:p.id;HAS[id]=ALL;return id}));
 const first=id=>HAS[id][0];
@@ -248,8 +255,8 @@ function render(){
   let last=null;
   $("cats").innerHTML=cats.map(([k,n,d,q,g])=>{let head="";if(g!==last){last=g;const i=areas.indexOf(g);const gc=cats.filter(c=>c[4]===g),gq=gc.reduce((a,c)=>a+PHOTOS[c[0]].length,0);head=`<div class="wrap area" id="g-${i}"><h2 class="at">${g}</h2><p class="as">${gc.length>1?gc.length+" sections · ":""}${gq} photos</p></div>`}
     return head+`<section class="cat" id="c-${k}"><div class="wrap">
-    <button class="ch" type="button" data-toggle="${k}" aria-expanded="false" aria-controls="b-${k}"><div><h2>${n}</h2><p>${d?d+" · ":""}${PHOTOS[k].length} photos</p></div><span class="cr"><span class="count" data-count="${k}"></span><span class="chev" aria-hidden="true"></span></span></button>
-    <div class="body" id="b-${k}" hidden>${PHOTOS[k].length?"":`<p class="soon">Photos coming soon.</p>`}<div class="grid">${PHOTOS[k].map((id,i)=>{const s=(sel[id]&&HAS[id].includes(sel[id].style)&&sel[id].style)||first(id);view[id]=s;return `<div class="card" data-id="${id}" data-cat="${k}">
+    <button class="ch" type="button" data-toggle="${k}" aria-expanded="false" aria-controls="b-${k}"><div><h2>${n}</h2><p>${LK(k)?`Selection sent on ${SENT.date} · ${PHOTOS[k].length} photos chosen`:`${d?d+" · ":""}${PHOTOS[k].length} photos`}</p></div><span class="cr"><span class="count" data-count="${k}"></span><span class="chev" aria-hidden="true"></span></span></button>
+    <div class="body" id="b-${k}" hidden>${PHOTOS[k].length?"":`<p class="soon">Photos coming soon.</p>`}<div class="grid">${PHOTOS[k].map((id,i)=>{const s=(sel[id]&&HAS[id].includes(sel[id].style)&&sel[id].style)||first(id);view[id]=s;return `<div class="card${LK(k)?" lk":""}" data-id="${id}" data-cat="${k}">
       <button class="ph" type="button" data-open="${id}" aria-label="Open photo ${id}"><img loading="lazy" src="${src(k,id,s,1)}" alt="${n}, photo ${i+1}"><span class="num">${id}</span><span class="tick">✓ <span class="tl"></span></span></button>
       <div class="ctl"><div class="seg">${segHTML(id,s)}</div><button class="pick" type="button" data-pick="${id}">Select</button></div></div>`}).join("")}</div></div></div></section>`}).join("");
   update();
@@ -258,21 +265,21 @@ function update(){
   let tot=0;
   const full=totalSel()>=TOTAL;
   cats.forEach(([k])=>{const n=countCat(k);if(!BONUS.has(k))tot+=n;const full=isFull(k);
-    document.querySelector(`[data-count="${k}"]`).textContent=BONUS.has(k)?`${n} / ${quota(k)} selected`:`${n} selected`;
+    document.querySelector(`[data-count="${k}"]`).textContent=LK(k)?`✓ Sent ${SENT.date}`:BONUS.has(k)?`${n} / ${quota(k)} selected`:`${n} selected`;
     document.querySelector(`[data-count="${k}"]`).classList.toggle("full",n>0);
     document.querySelectorAll(`.card[data-cat="${k}"]`).forEach(card=>{const id=card.dataset.id,on=!!sel[id];
       card.classList.toggle("sel",on);
-      const b=card.querySelector(".pick");b.textContent=on?"Selected ✓":(full?(BONUS.has(k)?`${quota(k)} reached`:"240 reached"):"Select");b.disabled=!on&&full;
+      const b=card.querySelector(".pick");b.textContent=on?"Selected ✓":(full?(BONUS.has(k)?`${quota(k)} reached`:"240 reached"):"Select");b.disabled=(!on&&full)||LK(k);
       card.querySelector(".tl").textContent=on?SN[sel[id].style]:"";});
   });
   $("tot").textContent=tot;
   [...new Set(cats.map(c=>c[4]))].forEach((g,i)=>{const cs=cats.filter(c=>c[4]===g);const n=cs.reduce((a,c)=>a+countCat(c[0]),0);
     const ch=document.querySelector(`[data-chip="${i}"]`);ch.querySelector("i").textContent=`${n}`;ch.classList.toggle("full",n>0)});
 }
-function setStyle(id,s){view[id]=s;const card=document.querySelector(`.card[data-id="${id}"]`);
+function setStyle(id,s){if(sel[id]&&LK(sel[id].cat))return;view[id]=s;const card=document.querySelector(`.card[data-id="${id}"]`);
   card.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.style===s));
   if(sel[id]){sel[id].style=s;save()}update();}
-function toggle(id,cat){if(sel[id])delete sel[id];else{if(isFull(cat))return;sel[id]={cat,style:view[id]||first(id)}}save();update()}
+function toggle(id,cat){if(LK(cat))return;if(sel[id])delete sel[id];else{if(isFull(cat))return;sel[id]={cat,style:view[id]||first(id)}}save();update()}
 
 function openCat(k,mode){   // mode: "toggle" | "open" | "init"
   const target=document.getElementById("c-"+k);if(!target)return;
