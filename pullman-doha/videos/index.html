@@ -49,6 +49,7 @@ h1{font:600 clamp(36px,6vw,60px)/1.05 var(--f);letter-spacing:-.02em;color:var(-
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acts button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;font-size:14px;font-weight:500;color:var(--ink-strong)}
 .acts button:disabled{opacity:.45;cursor:not-allowed}
+.acts .a-ok[aria-pressed="true"]:disabled{opacity:1;cursor:default}
 .acts .a-ok[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
 .acts .a-chg[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:#fff}
 .vb textarea{width:100%;font:inherit;font-size:14.5px;color:var(--ink-strong);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:84px;resize:vertical}
@@ -152,6 +153,8 @@ const CONFIG={
   project:"Pullman Doha",
   client:"Nadine",
   formKey:"8feec9d0-0083-4321-9d2b-3dac5e731851",
+  // approved by the client, locked on every device: "id_format_version":"date" (only we change this)
+  approved:{"v01_h_V1":"22 Dec","v02_h_V1":"22 Dec","v03_h_V2":"22 Dec","v04_h_V1":"22 Dec","v05_h_V1":"22 Dec","v06_h_V2":"22 Dec","v07_h_V1":"22 Dec"},
   // [id, title, description, {h: 16:9 versions, v: 9:16 versions}]
   // each version: [label, file in v/, poster in v/, date, thread]. Oldest first; the last one is shown by default.
   // thread (V2+ only): client comments on the previous version + our replies: [[seconds or null, client comment, our reply, fixed true/false], ...]
@@ -171,6 +174,7 @@ const CONFIG={
 const FM=[["h","16:9"],["v","9:16"]];
 const KEY="pullman-video-review-v3",$=id=>document.getElementById(id);
 let fb={};try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.fb)fb=s.fb}catch(e){}
+const APP=CONFIG.approved||{};Object.keys(APP).forEach(k=>{fb[k]={s:"ok",lock:APP[k]}});
 function save(){try{localStorage.setItem(KEY,JSON.stringify({fb,t:Date.now()}));$("saved").textContent="Saved on this device · not sent yet"}catch(e){}const r=$("review");r.classList.remove("nudge");void r.offsetWidth;r.classList.add("nudge")}
 const V=CONFIG.videos,byId=id=>V.find(x=>x[0]===id);
 const vers=(v,f)=>v[3][f]||[],latest=(v,f)=>{const a=vers(v,f);return a[a.length-1]};
@@ -209,7 +213,7 @@ function draw(){
     const old=c.querySelector(".old");old.hidden=!(isLatest&&prev.length);old.innerHTML=prev.map(([l,z])=>`<b>Your notes on ${l}</b>${notesOf(z).map(([t,n])=>`<span class="ol">${t==null?"":`<i>${fmt(t)}</i>`}${esc(n)}</span>`).join("")}`).join("");
     const ro=!!L&&!isLatest;   // earlier versions are view-only
     c.querySelector(".acts").hidden=ro||!L;c.querySelector(".a-ok").setAttribute("aria-pressed",x.s==="ok");c.querySelector(".a-chg").setAttribute("aria-pressed",x.s==="chg");
-    c.querySelectorAll(".acts button").forEach(b=>b.disabled=!L);
+    c.querySelectorAll(".acts button").forEach(b=>b.disabled=!L||!!x.lock);c.querySelector(".a-ok").textContent=x.lock?`Approved ✓ · ${x.lock}`:"Approve ✓";c.querySelector(".a-chg").hidden=!!x.lock;
     const cur=a.find(y=>y[0]===s.l),thr=(cur&&cur[4])||[],cv=c.querySelector(".conv");cv.hidden=!thr.length;
     if(thr.length){const pl=a[a.indexOf(cur)-1],pv=pl?pl[0]:"";old.hidden=true;
       cv.innerHTML=`<h4>Conversation</h4>`+thr.map(([t,q,r,fx])=>`<div class="th"><div class="row"><span class="av">${esc(CONFIG.client[0])}</span><div><span class="who">${t==null?"":`<button type="button" class="tc" data-seek="${t}">${fmt(t)}</button>`}${esc(CONFIG.client)} · on ${pv}</span>${esc(q)}</div></div>${r?`<div class="row us"><span class="av">3M</span><div><span class="who">3MProductions · ${cur[0]}${fx?` <span class="fx">FIXED ✓</span>`:""}</span>${esc(r)}</div></div>`:""}</div>`).join("")}
@@ -222,7 +226,7 @@ function swapBox(c){const v=byId(c.dataset.id),box=c.querySelector(".vbox"),old=
 document.addEventListener("click",e=>{
   const fbn=e.target.closest("[data-fmt]");if(fbn){const c=fbn.closest(".vc"),id=c.dataset.id,f=fbn.dataset.fmt;if(st[id].f===f)return;st[id]={f,l:(latest(byId(id),f)||[])[0]};swapBox(c);draw();return}
   const vb=e.target.closest("[data-ver]");if(vb){const c=vb.closest(".vc");st[c.dataset.id].l=vb.dataset.ver;swapBox(c);draw();return}
-  const b=e.target.closest("[data-act]");if(!b)return;const c=b.closest(".vc"),id=c.dataset.id,s=st[id],k=K(id,s.f,s.l);const x=fb[k]||(fb[k]={});
+  const b=e.target.closest("[data-act]");if(!b)return;const c=b.closest(".vc"),id=c.dataset.id,s=st[id],k=K(id,s.f,s.l);const x=fb[k]||(fb[k]={});if(x.lock)return;
   x.s=x.s===b.dataset.act?undefined:b.dataset.act;if(!x.s&&!notesOf(x).length)delete fb[k];save();draw();if(x.s==="chg")c.querySelector(".ttx").focus()});
 // comments with time
 const cur=c=>{const s=st[c.dataset.id];return fb[K(c.dataset.id,s.f,s.l)]||(fb[K(c.dataset.id,s.f,s.l)]={})};
@@ -268,12 +272,12 @@ $("review").onclick=async()=>{const b=$("review");
   b.disabled=true;b.textContent="Sending…";
   try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
       body:JSON.stringify({access_key:CONFIG.formKey,subject:`${CONFIG.project} · video feedback (${c} with changes${n?`, ${n} approved`:""})`,from_name:"Pullman video review page",
-      name:CONFIG.client,changes:blocks.length?blocks.join("\n\n"):"None"})});
+      name:CONFIG.client,approved:appr.length?appr.join("\n"):"None",changes:blocks.length?blocks.join("\n\n"):"None"})});
     const j=await r.json();if(!j.success)throw 0;
     $("saved").textContent="Sent ✓ "+new Date().toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · thank you!";b.textContent="Sent ✓";
     setTimeout(()=>{b.disabled=false;b.textContent="Send feedback"},4000);
   }catch(err){$("saved").textContent="Sending didn't work. Please try again.";b.disabled=false;b.textContent="Send feedback"}};
-draw();if(Object.keys(fb).length)$("saved").textContent="Saved on this device · not sent yet";
+draw();if(Object.keys(fb).some(k=>!fb[k].lock))$("saved").textContent="Saved on this device · not sent yet";
 </script>
 </body>
 </html>
