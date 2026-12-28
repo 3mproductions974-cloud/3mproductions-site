@@ -144,7 +144,7 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 .lbx .top,.lbx .bot{position:absolute;left:0;right:0;z-index:2;transition:opacity .25s}
 .lbx .top{top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;font:500 12px/1.3 var(--fm)}
 .lbx .top span[hidden]{display:none}
-.lbx .lbv{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.lbx .bot{pointer-events:none}.lbx .lbv{pointer-events:auto;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .lbx .lbv[hidden]{display:none}
 .lbx .lbv button{border:0;background:transparent;color:#111;height:30px;padding:0 14px;border-radius:999px;font:600 13px/1 var(--f);cursor:pointer;white-space:nowrap}
 .lbx .lbv button[aria-pressed="true"]{background:#111;color:#fff}
@@ -189,9 +189,10 @@ dialog::backdrop{background:rgba(10,10,12,.82)}#lb::backdrop{background:#0b0b0d}
 </div></div>
 
 <dialog id="lb" aria-label="Photo viewer"><div class="lbx">
-  <div class="top"><button class="back" id="lbx" type="button">‹ Back to photos</button><span id="lbinfo" hidden></span><div class="lbv" id="lbvers" hidden></div><button class="bef-btn" id="lbbef" type="button" aria-pressed="false">Hold to see before</button></div>
+  <div class="top"><button class="back" id="lbx" type="button">‹ Back to photos</button><span id="lbinfo" hidden></span><button class="bef-btn" id="lbbef" type="button" aria-pressed="false">Hold to see before</button></div>
   <div class="stage"><img id="lbimg" alt=""></div>
   <button class="nav prev" id="lbprev" type="button" aria-label="Previous photo">‹</button><button class="nav next" id="lbnext" type="button" aria-label="Next photo">›</button>
+  <div class="bot"><div class="lbv" id="lbvers" hidden></div></div>
   <a id="lbfull" hidden></a>
 </div></dialog>
 
